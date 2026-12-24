@@ -1,0 +1,16 @@
+# Unity recreates these
+NIGEHBAAN_Unity/Library/
+NIGEHBAAN_Unity/Logs/
+NIGEHBAAN_Unity/Temp/
+NIGEHBAAN_Unity/obj/
+NIGEHBAAN_Unity/UserSettings/
+NIGEHBAAN_Unity/*.csproj
+NIGEHBAAN_Unity/*.sln
+Build/
+*.log
+# Python
+.venv/
+__pycache__/
+# keys and local settings
+.env
+.env.*
