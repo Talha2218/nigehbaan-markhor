@@ -22,6 +22,8 @@ Check-ins: 09:00, 12:00 and 22:00
 4. Unfinished tasks move to the next day's sprint. They are not closed.
 5. Start the day's sprint at the first check-in of that day, using the real start time. Only one sprint is active at a time, so close the previous one first and move its unfinished tasks.
 
+6. Sprints whose name starts with `EC360` (ids 35, 46, 47, 48) belong to the EC-360 plan in `docs/SCRUM_PLAN.md`. They last two weeks. The daily check-in must not start, close or change them, or move daily tasks into them.
+
 ## Already completed (16 to 17 Dec 2026)
 
 Evidence: file timestamps, and the automated run in `Build/Shots/test_log.txt`, which finished with `DONE`.
