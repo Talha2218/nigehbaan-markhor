@@ -46,3 +46,16 @@ Agents only read data and explain it. They never control the game.
 4. The Product Owner has seen it run.
 
 Each student commits from their own GitHub account. Burndown charts come from real Jira dates. Nothing is backdated.
+
+## Actual progress
+
+The work was done earlier than planned. These dates come from the Git history.
+
+| Sprint | Finished | Still open |
+|---|---|---|
+| 1 Foundation and API | 24 Dec 2026 | Test with a real API key |
+| 2 Single agent | 24 Dec 2026 | Test with a real API key |
+| 3 Advanced | 31 Dec 2026 | Test with a real API key |
+| 4 Integration | Code on 31 Dec 2026 | Test with a real API key, game build, day and night missions, release tag |
+
+The review by the other student is open for all four sprints, so none of them meets the full definition of done yet.

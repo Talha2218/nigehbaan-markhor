@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIGEHBAAN mission agents</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1418;color:#e6eef0;font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 16px}
+h1{font-size:24px;margin:0}
+p{margin:4px 0 20px;color:#a9bbc0}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:10px 12px;background:#152025;color:inherit;border:1px solid #4a626a;border-radius:4px;font:inherit}
+button{padding:10px 18px;background:#5fd0e0;color:#08242a;border:0;border-radius:4px;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+article{margin-top:20px;padding:16px;background:#152025;border-radius:4px;overflow-wrap:anywhere}
+article h2{margin:0 0 8px;font-size:16px}
+article ul{margin:8px 0 0;padding-left:18px;color:#a9bbc0;font-size:14px}
+.small{color:#a9bbc0;font-size:14px;margin:8px 0 0}
+details{margin-top:28px}summary{cursor:pointer}
+pre{white-space:pre-wrap;font-size:13px;color:#a9bbc0}
+</style></head><body><main>
+<h1>NIGEHBAAN mission agents</h1>
+<p>Ask about the last finished mission, or how to use the game.</p>
+<form id="form"><input id="question" aria-label="Your question" maxlength="500" required autofocus placeholder="When was the area secured?"><button id="send">Ask</button></form>
+<div id="answers" aria-live="polite"></div>
+<details><summary>Mission report the agents use</summary><pre id="mission">Loading...</pre></details>
+</main><script>
+const $ = id => document.getElementById(id);
+const NAMES = {analyst: "Mission analyst", guide: "Guide agent", coordinator: "Coordinator"};
+const add = (parent, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
+fetch("/mission").then(r => r.json()).then(d => $("mission").textContent = d.text || "No mission report yet. Finish a mission first.")
+  .catch(() => $("mission").textContent = "Could not load the report.");
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  const question = $("question").value.trim();
+  if (!question) return;
+  $("send").disabled = true; $("send").textContent = "Asking...";
+  const box = document.createElement("article");
+  add(box, "h2", question);
+  try {
+    const reply = await fetch("/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question})});
+    const d = await reply.json();
+    if (d.error) add(box, "div", d.error);
+    else {
+      add(box, "div", d.answer);
+      if (d.sources.length) { const list = add(box, "ul", ""); d.sources.forEach(s => add(list, "li", s)); }
+      add(box, "div", NAMES[d.agent] + (d.reviewed ? ", checked by the reviewer" : "") + (d.note ? ". " + d.note : ""), "small");
+    }
+    $("question").value = "";
+  } catch { add(box, "div", "The agents are not running. Start them again and retry."); }
+  $("answers").prepend(box);
+  $("send").disabled = false; $("send").textContent = "Ask"; $("question").focus();
+};
+</script></body></html>
