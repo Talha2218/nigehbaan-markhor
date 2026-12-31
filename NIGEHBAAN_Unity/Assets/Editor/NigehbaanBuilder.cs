@@ -1239,6 +1239,7 @@ public static class NigehbaanBuilder
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 700f;
         camGo.AddComponent<AudioListener>();
+        camGo.AddComponent<DemoRecorder>();                 // only active with -record
         Transform overview = Empty("OverviewPivot", null, RoadPoint(STOP_S + 10f, 0) + Vector3.up * 4f, new Vector3(0, RoadYaw(STOP_S), 0));
         OrbitCamera orbit = camGo.AddComponent<OrbitCamera>();
         orbit.views = new[]

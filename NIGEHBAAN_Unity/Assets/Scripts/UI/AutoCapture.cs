@@ -66,6 +66,7 @@ public class AutoCapture : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
         yield return Shot(name);
         Log("vision main=" + VisionModes.Main + "  feed1=" + VisionModes.I.FeedMode(0) + "  feed2=" + VisionModes.I.FeedMode(1));
+        if (DemoRecorder.Active) yield return new WaitForSeconds(2.5f);   // let viewers see the mode
         VisionModes.I.SetMain(VisionModes.Mode.Optical);
     }
 
@@ -163,11 +164,13 @@ public class AutoCapture : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
         yield return Shot("16_summary");
         yield return new WaitForSeconds(1.5f);
+        if (DemoRecorder.Active) yield return new WaitForSeconds(3f);
         string rp = MissionReport.lastSaved == null ? null : Path.Combine(Path.GetDirectoryName(Application.dataPath), MissionReport.lastSaved);
         Log("report saved=" + MissionReport.lastSaved + "  txt exists=" + (rp != null && File.Exists(rp + ".txt")) + "  png exists=" + (rp != null && File.Exists(rp + ".png")));
         SettingsMenu.I.Toggle();
         yield return new WaitForSeconds(0.3f);
         yield return Shot("17_settings");
+        if (DemoRecorder.Active) yield return new WaitForSeconds(2.5f);
         SettingsMenu.I.Toggle();
         Finish("DONE");
     }
