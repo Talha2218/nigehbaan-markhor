@@ -45,6 +45,12 @@ class RealSdkTest(unittest.TestCase):
         self.assertEqual(self.client.ask("sys", "hi"), "It works.")
         self.assertIs(Handler.seen["store"], False)
 
+    def test_answer_format_reaches_google(self):
+        Handler.status = 200
+        self.client.ask("sys", "hi", {"type": "object"})
+        self.assertEqual(Handler.seen["response_format"],
+                         {"type": "text", "mime_type": "application/json", "schema": {"type": "object"}})
+
     def test_wrong_key_is_explained(self):
         Handler.status = 401
         with self.assertRaisesRegex(LLMError, "API key"):

@@ -18,12 +18,15 @@ class GeminiClient:
             sdk_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
         self._sdk = sdk_client
 
-    def ask(self, system, question):
-        """Send one question and return the reply text."""
+    def ask(self, system, question, schema=None):
+        """Send one question and return the reply text. With a schema, the text is JSON."""
+        extra = {}
+        if schema:
+            extra["response_format"] = {"type": "text", "mime_type": "application/json", "schema": schema}
         try:
             reply = self._sdk.interactions.create(
                 model=self.model, system_instruction=system, input=question,
-                store=False, timeout=30.0)
+                store=False, timeout=30.0, **extra)
         except Exception as e:  # turned into a clear message; the key is never included
             raise LLMError(self._explain(e)) from e
         text = getattr(reply, "output_text", None)
