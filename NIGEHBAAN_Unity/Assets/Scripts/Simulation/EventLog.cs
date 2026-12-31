@@ -35,7 +35,6 @@ public static class EventLog
     public static void Add(string text, Level level = Level.Info)
     {
         entries.Add(new Entry { time = MissionTime, text = text, level = level });
-        if (entries.Count > 80) entries.RemoveAt(0);
         Debug.Log("[EVENT " + Clock(MissionTime) + "] " + text);
     }
 

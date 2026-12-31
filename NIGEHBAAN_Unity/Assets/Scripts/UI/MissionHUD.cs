@@ -13,6 +13,7 @@ public class MissionHUD : MonoBehaviour
     public MiniMap map;
     public CameraFeeds feeds;
     public bool showControls = false;
+    const string AgentPage = "http://127.0.0.1:8765/";   // mission agents, started with start_agents.bat
 
     float fps, fpsTimer;
     int frames;
@@ -20,6 +21,7 @@ public class MissionHUD : MonoBehaviour
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.H)) showControls = !showControls;
+        if (scenario.showSummary && Input.GetKeyDown(KeyCode.Q)) Application.OpenURL(AgentPage);
         frames++;
         fpsTimer += Time.unscaledDeltaTime;
         if (fpsTimer >= 0.5f) { fps = frames / fpsTimer; frames = 0; fpsTimer = 0; }
@@ -240,6 +242,8 @@ public class MissionHUD : MonoBehaviour
         if (scenario.showSummary)
         {
             Rect r = new Rect(cx - 210, 150, 420, 270);
+            if (Button(new Rect(cx - 150, r.yMax + 8, 300, 34), "ASK THE MISSION AGENTS   [Q]", HudStyle.Cyan, 0, 13, true))
+                Application.OpenURL(AgentPage);
             HudStyle.Panel(r);
             HudStyle.Text(new Rect(r.x, r.y + 12, r.width, 26), "MISSION SUMMARY", new GUIStyle(HudStyle.big) { fontSize = 18 }, HudStyle.Green);
             int total = scenario.terrorists.Length;

@@ -14,6 +14,7 @@ On the free tier Google may use what you send to improve its products, so send o
 
 - Check the connection: `..\.venv\Scripts\python -m nigehbaan_agents.check`
 - Ask the mission analyst: `..\.venv\Scripts\python -m nigehbaan_agents.analyst "When was the area secured?"`
+- Start the agent team and its page: double-click `start_agents.bat`, or `..\.venv\Scripts\python -m nigehbaan_agents.web`
 - Run the tests, no key needed: `..\.venv\Scripts\python -m unittest discover -s tests -t .`
 
 ## Mission analyst
