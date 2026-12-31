@@ -65,7 +65,7 @@ class MissionAnalyst:
         for _ in range(2):  # one retry, telling the model what was wrong
             retry = f"\n\nYour last answer was rejected: {problem}. Answer again." if problem else ""
             reply = self._client.ask(SYSTEM, prompt + retry, SCHEMA)
-            data, problem = check(reply, report)
+            data, problem = check(reply, report.lines)
             if problem:
                 continue
             if not data["found"]:
@@ -74,7 +74,7 @@ class MissionAnalyst:
         return Answer(UNVERIFIED, note=note)
 
 
-def check(reply, report):
+def check(reply, lines):
     """Returns (data, None) if the reply is usable, otherwise (None, reason)."""
     try:
         data = json.loads(reply)
@@ -89,12 +89,12 @@ def check(reply, report):
         return None, "the answer was empty"
     if not data["sources"]:
         return None, "it named no sources"
-    unknown = [s for s in data["sources"] if not isinstance(s, str) or s not in report.lines]
+    unknown = [s for s in data["sources"] if not isinstance(s, str) or s not in lines]
     if unknown:
         return None, f"these sources do not exist: {unknown}"
     data["sources"] = list(dict.fromkeys(data["sources"]))
     number = r"\d+(?:[:.]\d+)*"
-    supported = set(re.findall(number, " ".join(report.lines[s] for s in data["sources"])))
+    supported = set(re.findall(number, " ".join(lines[s] for s in data["sources"])))
     invented = [n for n in re.findall(number, data["answer"]) if n not in supported]
     if invented:
         return None, f"these numbers are not in the named sources: {invented}"
