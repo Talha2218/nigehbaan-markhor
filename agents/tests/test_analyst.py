@@ -93,9 +93,9 @@ class AnalystTest(unittest.TestCase):
                 self.assertEqual((a.text, a.sources, len(client.prompts)), (UNVERIFIED, (), 2))
 
     def test_warns_when_the_log_start_is_missing(self):
-        self.assertEqual(ask(GOOD)[0].note, "")
-        cut = TEXT + "02:41:17  More\n" * 78
-        self.assertIn("missing", ask(GOOD, text=cut)[0].note)
+        self.assertIn("missing", ask(GOOD)[0].note)
+        whole = TEXT.replace("EVENT LOG\n", "EVENT LOG\n02:40:01  Convoy departed - route scan active\n")
+        self.assertEqual(ask(reply("Yes.", ["E3"]), text=whole)[0].note, "")
 
     def test_empty_and_long_questions_are_refused(self):
         for q in ("  ", "x" * 501):

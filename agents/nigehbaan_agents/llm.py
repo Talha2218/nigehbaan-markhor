@@ -1,4 +1,5 @@
 """Connection to the Google Gemini API. The only module that talks to Google."""
+import json
 import os
 
 DEFAULT_MODEL = "gemini-helium"
@@ -18,21 +19,52 @@ class GeminiClient:
             sdk_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
         self._sdk = sdk_client
 
-    def ask(self, system, question, schema=None):
-        """Send one question and return the reply text. With a schema, the text is JSON."""
+    def _create(self, system, content, schema=None, tools=None):
         extra = {}
         if schema:
             extra["response_format"] = {"type": "text", "mime_type": "application/json", "schema": schema}
+        if tools:
+            extra["tools"] = tools
         try:
-            reply = self._sdk.interactions.create(
-                model=self.model, system_instruction=system, input=question,
+            return self._sdk.interactions.create(
+                model=self.model, system_instruction=system, input=content,
                 store=False, timeout=30.0, **extra)
         except Exception as e:  # turned into a clear message; the key is never included
             raise LLMError(self._explain(e)) from e
+
+    @staticmethod
+    def _text(reply):
         text = getattr(reply, "output_text", None)
         if not text or not text.strip():
             raise LLMError("Gemini returned an empty reply. Try again.")
         return text.strip()
+
+    def ask(self, system, question, schema=None):
+        """Send one question and return the reply text. With a schema, the text is JSON."""
+        return self._text(self._create(system, question, schema))
+
+    def ask_with_tools(self, system, question, tools, functions, schema=None, max_rounds=4):
+        """Let the model call our functions before it answers.
+
+        Nothing is stored at Google, so each round sends the whole conversation again.
+        """
+        history = [{"type": "user_input", "content": [{"type": "text", "text": question}]}]
+        for _ in range(max_rounds):
+            reply = self._create(system, history, schema, tools)
+            steps = [s if isinstance(s, dict) else s.model_dump(mode="json", by_alias=True, exclude_none=True)
+                     for s in reply.steps or []]
+            calls = [s for s in steps if s.get("type") == "function_call"]
+            if not calls:
+                return self._text(reply)
+            history += steps
+            for call in calls:
+                try:
+                    result = json.dumps(functions[call["name"]](**(call.get("arguments") or {})))
+                except (KeyError, TypeError, ValueError) as e:
+                    result = json.dumps({"error": f"Bad tool call: {type(e).__name__}"})
+                history.append({"type": "function_result", "name": call["name"], "call_id": call["id"],
+                                "result": [{"type": "text", "text": result}]})
+        raise LLMError("The agent used too many steps. Ask a simpler question.")
 
     @staticmethod
     def _explain(e):

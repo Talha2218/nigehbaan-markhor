@@ -8,16 +8,20 @@ from google import genai
 from google.genai import types
 
 from nigehbaan_agents.llm import GeminiClient, LLMError
+from nigehbaan_agents.team import TOOLS
 
 
 class Handler(BaseHTTPRequestHandler):
-    status, seen = 200, None
+    status, seen, call_first = 200, None, False
 
     def do_POST(self):
         Handler.seen = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         ok = {"id": "i1", "object": "interaction", "model": "m", "status": "completed",
               "created": "2026-12-24T00:00:00Z", "updated": "2026-12-24T00:00:00Z",
               "steps": [{"type": "model_output", "content": [{"type": "text", "text": "It works."}]}]}
+        if self.call_first and not any(s.get("type") == "function_result" for s in Handler.seen["input"]):
+            ok["steps"] = [{"type": "thought", "signature": "abc"},
+                           {"type": "function_call", "id": "c1", "name": "search_guide", "arguments": {"query": "pause"}}]
         body = json.dumps(ok if self.status == 200 else {"error": {"code": self.status, "message": "no", "status": "X"}}).encode()
         self.send_response(self.status)
         self.send_header("Content-Type", "application/json")
@@ -50,6 +54,15 @@ class RealSdkTest(unittest.TestCase):
         self.client.ask("sys", "hi", {"type": "object"})
         self.assertEqual(Handler.seen["response_format"],
                          {"type": "text", "mime_type": "application/json", "schema": {"type": "object"}})
+
+    def test_tool_call_round_trip(self):
+        Handler.status, Handler.call_first, queries = 200, True, []
+        self.addCleanup(setattr, Handler, "call_first", False)
+        text = self.client.ask_with_tools("sys", "How do I pause?", TOOLS, {"search_guide": lambda query: queries.append(query) or {"G1": "x"}})
+        self.assertEqual((text, queries), ("It works.", ["pause"]))
+        sent = Handler.seen["input"]
+        self.assertEqual([s["type"] for s in sent], ["user_input", "thought", "function_call", "function_result"])
+        self.assertEqual((sent[1]["signature"], sent[2]["id"], sent[3]["call_id"]), ("abc", "c1", "c1"))
 
     def test_wrong_key_is_explained(self):
         Handler.status = 401

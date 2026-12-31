@@ -3,7 +3,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-GAME_LOG_LIMIT = 80  # the game keeps only this many events, so a full log has lost its start
+FIRST_EVENT = "Convoy departed"  # builds before 31 Dec 2026 dropped the oldest events
 
 
 class ReportError(Exception):
@@ -16,7 +16,7 @@ class MissionReport:
 
     @property
     def log_may_be_cut(self):
-        return sum(k.startswith("E") for k in self.lines) >= GAME_LOG_LIMIT
+        return not any(FIRST_EVENT in line for line in self.lines.values())
 
     def as_text(self):
         return "\n".join(f"[{k}] {v}" for k, v in self.lines.items())
