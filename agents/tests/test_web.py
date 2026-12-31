@@ -67,7 +67,7 @@ class WebTest(unittest.TestCase):
 
     def test_bad_requests_get_clear_errors(self):
         self.start(AgentTeam(TeamClient(), GuideSearch()))
-        for body in ("", "{", "[]", "{}", '{"question": 5}', '{"question": "  "}', json.dumps({"question": "x" * 501}), "x" * 5000):
+        for body in ("", "{", "[]", "{}", '{"question": 5}', '{"question": "  "}', json.dumps({"question": "x" * 501}), "x" * 800_000):
             with self.subTest(body[:20]):
                 status, data = self.call(body=body)
                 self.assertEqual(status, 400)

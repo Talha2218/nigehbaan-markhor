@@ -37,6 +37,10 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "Not found."})
 
     def do_POST(self):
+        size = self.headers.get("Content-Length", "")
+        size = int(size) if size.isdecimal() else 0
+        # Read the body before any refusal. Closing with unread data can drop the connection on Windows.
+        body = self.rfile.read(min(size, 1_000_000))
         # The JSON type and the Origin check stop other web sites from using the student's API key.
         if not self._local() or self.headers.get("Origin") not in (None, *self._addresses("http://")):
             return self._send(403, {"error": "Not allowed."})
@@ -45,10 +49,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get_content_type() != "application/json":
             return self._send(415, {"error": "Send JSON."})
         try:
-            size = int(self.headers.get("Content-Length", ""))
             if not 0 < size <= MAX_BODY:
                 raise ValueError
-            question = json.loads(self.rfile.read(size))["question"]
+            question = json.loads(body)["question"]
             if not isinstance(question, str):
                 raise ValueError
         except (ValueError, KeyError, TypeError):
